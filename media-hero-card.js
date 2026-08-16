@@ -6,7 +6,7 @@
  * acceptă. Când nu se redă nimic, cardul se strânge la o stare de repaus.
  */
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 /* MediaPlayerEntityFeature, din backend-ul Home Assistant. */
 const F = {
@@ -240,7 +240,8 @@ class MediaHeroCard extends HTMLElement {
 
         /* ---- volum ---- */
 
-        .volum { display: flex; align-items: center; gap: 8px; min-width: 108px; }
+        .volum { display: flex; align-items: center; gap: 4px; min-width: 0; }
+        .volum input[type=range] { min-width: 88px; }
         input[type=range] {
           -webkit-appearance: none; appearance: none;
           width: 100%; height: 4px; border-radius: 2px;
@@ -305,6 +306,8 @@ class MediaHeroCard extends HTMLElement {
               <div class="volum">
                 <button class="mut" title="Mut"><ha-icon icon="mdi:volume-high"></ha-icon></button>
                 <input type="range" class="vol" min="0" max="100" step="1" aria-label="Volum">
+                <button class="vol-jos" title="Volum mai mic"><ha-icon icon="mdi:volume-minus"></ha-icon></button>
+                <button class="vol-sus" title="Volum mai mare"><ha-icon icon="mdi:volume-plus"></ha-icon></button>
               </div>
               <button class="off" title="Oprește"><ha-icon icon="mdi:power"></ha-icon></button>
             </div>
@@ -329,8 +332,12 @@ class MediaHeroCard extends HTMLElement {
       progres: $('.progres'),
       prev: $('.prev'), play: $('.play'), next: $('.next'), stop: $('.stop'),
       mut: $('.mut'), vol: $('.vol'), volum: $('.volum'),
+      volJos: $('.vol-jos'), volSus: $('.vol-sus'),
       off: $('.off'), on: $('.on'),
     };
+
+    this._el.volJos.addEventListener('click', () => this._call('volume_down'));
+    this._el.volSus.addEventListener('click', () => this._call('volume_up'));
 
     this._el.prev.addEventListener('click', () => this._call('media_previous_track'));
     this._el.next.addEventListener('click', () => this._call('media_next_track'));
@@ -420,11 +427,16 @@ class MediaHeroCard extends HTMLElement {
     el.play.querySelector('ha-icon').setAttribute('icon', reda ? 'mdi:pause' : 'mdi:play');
     el.play.title = reda ? 'Pauză' : 'Redare';
 
-    // volum
+    // Volumul absolut cere VOLUME_SET. Fara el, dar cu VOLUME_STEP, aparatul
+    // accepta doar trepte, deci ofer butoane in locul slider-ului.
     const areVol = this._are(F.VOLUME_SET);
-    el.volum.classList.toggle('hide', !areVol && !this._are(F.VOLUME_MUTE));
+    const areTrepte = !areVol && this._are(F.VOLUME_STEP);
+    const areMut = this._are(F.VOLUME_MUTE);
+    el.volum.classList.toggle('hide', !areVol && !areTrepte && !areMut);
     el.vol.classList.toggle('hide', !areVol);
-    el.mut.classList.toggle('hide', !this._are(F.VOLUME_MUTE));
+    el.volJos.classList.toggle('hide', !areTrepte);
+    el.volSus.classList.toggle('hide', !areTrepte);
+    el.mut.classList.toggle('hide', !areMut);
     if (areVol && a.volume_level != null && document.activeElement !== el.vol) {
       el.vol.value = Math.round(Number(a.volume_level) * 100);
     }
