@@ -3,6 +3,8 @@
 Card de redare pentru Home Assistant. Coperta piesei devine fundalul cardului, iar
 butoanele afișate se aleg din ce suportă efectiv aparatul.
 
+![Captură a cardului, cu date demonstrative](screenshot.png)
+
 ## Ce face
 
 Când se redă ceva, coperta e desenată de două ori: mărită și neclară ca fundal, și
